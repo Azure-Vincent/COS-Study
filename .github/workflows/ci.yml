@@ -16,3 +16,26 @@ jobs:
       - run: npm install --no-save playwright@1
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run build:exe
+      - name: Smoke-test the executable
+        shell: pwsh
+        run: |
+          $env:COS_STUDY_NO_BROWSER = "1"
+          $p = Start-Process -FilePath dist\COS-Study.exe -PassThru -NoNewWindow
+          Start-Sleep -Seconds 5
+          $health = (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:47610/__cos-study-health).Content
+          $page = (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:47610/).Content
+          $js = (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:47610/src/main.js).StatusCode
+          Stop-Process -Id $p.Id
+          if ($health -ne "cos-study" -or $page -notmatch "COS Study" -or $js -ne 200) { throw "executable did not serve the app" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: COS-Study-windows-x64
+          path: dist/COS-Study.exe

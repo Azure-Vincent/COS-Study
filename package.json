@@ -9,7 +9,10 @@
     "test": "node --test \"tests/*.test.js\"",
     "validate": "node scripts/validate-content.mjs",
     "e2e": "node scripts/e2e.mjs",
-    "check": "npm run validate && npm test && npm run e2e"
+    "check": "npm run validate && npm test && npm run e2e",
+    "build:exe": "node scripts/build-exe.mjs win-x64"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
