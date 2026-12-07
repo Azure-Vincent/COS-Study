@@ -23,6 +23,9 @@ const debug = (...args) => process.env.COS_STUDY_DEBUG && console.error('[cos-st
 debug('starting', { userData: app.getPath('userData'), argv: process.argv });
 app.on('child-process-gone', (_e, d) => debug('child process gone', d));
 app.on('will-quit', () => debug('will-quit'));
+app.on('before-quit', () => debug('before-quit', new Error('stack').stack));
+app.on('window-all-closed', () => debug('window-all-closed'));
+app.on('browser-window-created', () => debug('window created'));
 process.on('exit', (code) => debug('exit', code));
 
 if (!app.requestSingleInstanceLock()) {
@@ -83,7 +86,12 @@ function createWindow() {
     },
   });
   if (state.maximized) win.maximize();
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => (debug('ready-to-show'), win.show()));
+  win.on('close', () => debug('window close', new Error('stack').stack));
+  win.on('unresponsive', () => debug('window unresponsive'));
+  win.webContents.on('did-finish-load', () => debug('did-finish-load', win.webContents.getURL()));
+  win.webContents.on('destroyed', () => debug('webContents destroyed'));
+  win.webContents.on('console-message', (e) => e.level === 'error' && debug('renderer console error', e.message));
   win.webContents.on('did-fail-load', (_e, code, desc, url) => debug('did-fail-load', code, desc, url));
   win.webContents.on('render-process-gone', (_e, d) => {
     debug('renderer gone', d);
