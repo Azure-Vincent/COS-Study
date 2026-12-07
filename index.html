@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Interactive study tool for Computer Operating Systems (COP 4610): lessons, simulators, quizzes and practice problems." />
+    <meta name="color-scheme" content="light dark" />
+    <title>COS Study</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5bd3'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' text-anchor='middle' fill='white'%3EOS%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="src/styles.css" />
+    <script>
+      try {
+        const t = localStorage.getItem('cos-study:theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="app" class="app">
+      <header class="topbar">
+        <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open chapter menu">☰</button>
+        <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">OS</span><span class="brand-text">COS Study <small>COP 4610</small></span></a>
+        <form id="search-form" class="search" role="search">
+          <label for="search-input" class="visually-hidden">Search lessons</label>
+          <input id="search-input" type="search" placeholder="Search lessons  ( / )" autocomplete="off" />
+        </form>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true">☀</span></button>
+      </header>
+      <aside id="sidebar" class="sidebar" aria-label="Chapters">
+        <nav id="chapter-nav" aria-label="Course navigation"></nav>
+      </aside>
+      <div id="scrim" class="scrim" aria-hidden="true"></div>
+      <main id="main" class="main" tabindex="-1">
+        <noscript><p>This study tool needs JavaScript enabled.</p></noscript>
+      </main>
+    </div>
+  </body>
+</html>
