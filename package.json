@@ -10,9 +10,76 @@
     "validate": "node scripts/validate-content.mjs",
     "e2e": "node scripts/e2e.mjs",
     "check": "npm run validate && npm test && npm run e2e",
-    "build:exe": "node scripts/build-exe.mjs win-x64"
+    "app": "electron .",
+    "app:test": "node scripts/app-test.mjs",
+    "dist:win": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "main": "desktop/main.cjs",
+  "author": "COS Study",
+  "build": {
+    "appId": "edu.cosstudy.app",
+    "productName": "COS Study",
+    "copyright": "COS Study",
+    "directories": {
+      "output": "dist",
+      "buildResources": "desktop/assets"
+    },
+    "files": [
+      "index.html",
+      "src/**/*",
+      "desktop/main.cjs",
+      "desktop/assets/icon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "desktop/assets/icon.png",
+      "artifactName": "COS-Study-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "COS Study",
+      "artifactName": "COS-Study-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "COS-Study-Portable-${version}.${ext}"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.education",
+      "icon": "desktop/assets/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Education",
+      "icon": "desktop/assets/icon.png"
+    }
   }
 }

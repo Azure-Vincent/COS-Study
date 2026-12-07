@@ -29,17 +29,27 @@ Keyboard: <kbd>/</kbd> jumps to search, <kbd>Esc</kbd> closes the chapter menu o
 
 The content format is documented in [`docs/CONTENT_SCHEMA.md`](docs/CONTENT_SCHEMA.md).
 
-## Windows app
+## Desktop app
+
+The study tool also runs as a desktop app built with Electron. It uses the same interface in its own window, with native menus and no browser or local server.
 
 ```bash
-npm run build:exe   # → dist/COS-Study.exe (Windows x64, about 85 MB)
+npm install          # once: installs Electron and electron-builder (dev only)
+npm run app          # run the desktop app from source
+npm run dist:win     # → dist/COS-Study-Setup-<version>.exe (installer) and dist/COS-Study-Portable-<version>.exe
+npm run dist:mac     # → .dmg (build on macOS)
+npm run dist:linux   # → .AppImage
+npm run app:test     # drive the real app window (on Linux without a display: xvfb-run -a npm run app:test)
 ```
 
-`COS-Study.exe` is a single file with nothing to install: double-click it and the study tool opens in your default browser at `http://127.0.0.1:47610/`. Keep the console window open while you study; close it to quit. Running it again while it is open just reopens the browser tab. Progress is saved in the browser for that address, so it carries over between runs.
+- **Installer:** adds Start menu and desktop shortcuts and an uninstaller, and lets you choose the install folder. No administrator rights are needed.
+- **Portable:** a single `.exe` that runs without installing.
+- **Menus:** *Go* jumps to the Dashboard, Simulator lab, Glossary or My progress (<kbd>Ctrl</kbd>+<kbd>1</kbd>–<kbd>4</kbd>), *Search lessons* (<kbd>Ctrl</kbd>+<kbd>F</kbd>), Back and Forward (<kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd>). *View* has zoom and full screen.
+- **Progress:** saved on the computer in the app's data folder (`%APPDATA%\COS Study` on Windows), so it is kept between launches and upgrades. Export and import from *My progress* use native file dialogs.
+- **Security:** the window loads only the app's own files through a private `app://` scheme, with context isolation and the sandbox on. Links to websites open in your default browser.
+- **Unsigned:** the executables are not code-signed, so Windows SmartScreen may say "Windows protected your PC" the first time. Choose **More info → Run anyway**.
 
-The build embeds the app into the official Node.js runtime for Windows (same version as the Node that runs the build, downloaded from nodejs.org and checked against its published SHA-256 sums) using Node's single-executable-application feature. It works from Windows, macOS or Linux and needs network access to nodejs.org and the npm registry (for `postject`). CI builds and smoke-tests the executable on Windows and attaches it to each run as an artifact.
-
-Because the executable is not code-signed, Windows SmartScreen may show "Windows protected your PC" the first time: choose **More info → Run anyway**. Windows Firewall should not prompt, since the server only listens on 127.0.0.1.
+CI runs the desktop test on Linux and Windows, builds the Windows installer and portable app on a Windows runner, and attaches both to each run as artifacts. On Linux, the installer target needs a working Wine, so `npm run dist:win` there can build `portable` and `zip` but may fail at `nsis`.
 
 ## Tests
 
