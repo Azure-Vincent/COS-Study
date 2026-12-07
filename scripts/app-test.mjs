@@ -16,6 +16,12 @@ try {
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const profile = mkdtempSync(path.join(tmpdir(), 'cos-study-app-'));
 const failures = [];
+// Never hang CI: give up after three minutes with whatever was learned so far.
+const watchdog = setTimeout(() => {
+  console.error(`✗ desktop app test timed out. Failures so far: ${failures.join('; ') || 'none'}`);
+  process.exit(1);
+}, 180_000);
+watchdog.unref();
 const expect = (cond, msg) => cond || failures.push(msg);
 const shot = process.env.APP_SCREENSHOT;
 
@@ -25,6 +31,7 @@ async function launch() {
     args: [root, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
     env: { ...process.env, COS_STUDY_USER_DATA: profile },
   });
+  app.process().stderr?.on('data', (d) => process.env.APP_TEST_VERBOSE && process.stderr.write(`[electron] ${d}`));
   const win = await app.firstWindow();
   win.on('pageerror', (e) => failures.push(`page error: ${e.message}`));
   win.on('console', (m) => m.type() === 'error' && !m.location().url.endsWith('/package.json') && failures.push(`console error: ${m.text()}`));

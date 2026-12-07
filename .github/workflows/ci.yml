@@ -19,6 +19,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       - name: Desktop app test
+        timeout-minutes: 5
+        env:
+          APP_TEST_VERBOSE: '1'
+          DEBUG: pw:browser
         run: xvfb-run -a npm run app:test
 
   windows-app:
