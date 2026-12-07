@@ -1,6 +1,7 @@
 import { h, select, fill } from '../lib/dom.js';
 import { safety, request, detect, needMatrix, vec } from '../lib/sim/bankers.js';
 import { shell, stepper, parseNumberList } from './common.js';
+import { icon } from '../lib/icons.js';
 
 const clone = (m) => m.map((r) => [...r]);
 
@@ -28,8 +29,8 @@ export function mountBankers(props = {}) {
 
   function renderInputs() {
     const n = allocation.length;
-    const head = h('tr', {}, h('th', { scope: 'col' }, 'Process'), h('th', { scope: 'colgroup', colspan: resources.length }, 'Allocation'), h('th', { scope: 'colgroup', colspan: resources.length }, secondName), h('th', { scope: 'col' }, ''));
-    const sub = h('tr', {}, h('th', {}, ''), [...resources, ...resources].map((r) => h('th', { scope: 'col' }, r)), h('th', {}, ''));
+    const head = h('tr', {}, h('th', { scope: 'col', rowspan: 2 }, 'Process'), h('th', { scope: 'colgroup', colspan: resources.length }, 'Allocation'), h('th', { scope: 'colgroup', colspan: resources.length }, secondName), h('th', { scope: 'col', rowspan: 2 }, h('span', { class: 'visually-hidden' }, 'Remove')));
+    const sub = h('tr', {}, [...resources, ...resources].map((r) => h('th', { scope: 'col' }, r)));
     const rows = allocation.map((row, i) =>
       h(
         'tr',
@@ -37,7 +38,7 @@ export function mountBankers(props = {}) {
         h('th', { scope: 'row' }, `P${i}`),
         row.map((v, j) => h('td', {}, cell(v, (x) => ((allocation[i][j] = x), compute()), `P${i} allocation ${resources[j]}`))),
         second[i].map((v, j) => h('td', {}, cell(v, (x) => ((second[i][j] = x), compute()), `P${i} ${secondName} ${resources[j]}`))),
-        h('td', {}, h('button', { type: 'button', class: 'btn btn-ghost btn-sm', disabled: n <= 1, 'aria-label': `Remove P${i}`, onclick: () => (allocation.splice(i, 1), second.splice(i, 1), renderInputs(), compute()) }, '✕')),
+        h('td', {}, h('button', { type: 'button', class: 'btn btn-secondary btn-sm btn-icon', disabled: n <= 1, 'aria-label': `Remove P${i}`, title: `Remove P${i}`, onclick: () => (allocation.splice(i, 1), second.splice(i, 1), renderInputs(), compute()) }, icon('x', { size: 14 }))),
       ),
     );
     fill(inputs, 
@@ -47,14 +48,14 @@ export function mountBankers(props = {}) {
         { class: 'widget-controls' },
         h('span', { class: 'field-label' }, 'Available'),
         available.map((v, j) => h('label', { class: 'field field-xs' }, h('span', {}, resources[j]), cell(v, (x) => ((available[j] = x), compute()), `Available ${resources[j]}`))),
-        h('button', { type: 'button', class: 'btn btn-ghost btn-sm', disabled: allocation.length >= 8, onclick: () => (allocation.push(resources.map(() => 0)), second.push(resources.map(() => 0)), renderInputs(), compute()) }, '+ Add process'),
-        h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => {
+        h('button', { type: 'button', class: 'btn btn-secondary btn-sm', disabled: allocation.length >= 8, onclick: () => (allocation.push(resources.map(() => 0)), second.push(resources.map(() => 0)), renderInputs(), compute()) }, icon('plus', { size: 14 }), 'Add process'),
+        h('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: () => {
           available = [...defaults.available];
           allocation = clone(defaults.allocation);
           second = clone(defaults.second);
           renderInputs();
           compute();
-        } }, 'Reset to example'),
+        } }, icon('refresh', { size: 14 }), 'Reset to example'),
       ),
     );
   }
@@ -86,10 +87,10 @@ export function mountBankers(props = {}) {
       const negative = need.some((r) => r.some((x) => x < 0));
       const s = safety(available, second, allocation);
       fill(out, 
-        h('h5', {}, 'Need = Max − Allocation'),
+        h('h3', {}, 'Need = Max − Allocation'),
         h('div', { class: 'table-wrap' }, h('table', { class: 'compact' }, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Process'), resources.map((r) => h('th', { scope: 'col' }, r)))), h('tbody', {}, need.map((r, i) => h('tr', {}, h('th', { scope: 'row' }, `P${i}`), r.map((x) => h('td', { class: x < 0 ? 'is-fault' : '' }, x))))))),
         negative ? h('p', { class: 'widget-error', role: 'alert' }, 'Some Allocation exceeds Max (negative Need). Fix the state first.') : null,
-        h('h5', {}, 'Safety algorithm'),
+        h('h3', {}, 'Safety algorithm'),
         traceTable(s, 'Need'),
         verdict(s.safe, s.safe ? `SAFE — safe sequence <${s.sequence.map((i) => `P${i}`).join(', ')}>. Final Work ${vec.fmt(s.work)} equals the total instances.` : `UNSAFE — ${s.stuck.map((i) => `P${i}`).join(', ')} cannot be guaranteed to finish. (Unsafe means deadlock is possible, not certain.)`),
       );
@@ -98,7 +99,7 @@ export function mountBankers(props = {}) {
       const d = detect(available, allocation, second);
       fill(out, 
         d.holdingNothing.length ? h('p', {}, `Processes holding nothing start as finished: ${d.holdingNothing.map((i) => `P${i}`).join(', ')}.`) : null,
-        h('h5', {}, 'Detection algorithm'),
+        h('h3', {}, 'Detection algorithm'),
         traceTable(d, 'Request'),
         verdict(d.deadlocked.length === 0, d.deadlocked.length === 0 ? `No deadlock — completion order <${d.sequence.map((i) => `P${i}`).join(', ')}>.` : `DEADLOCK — ${d.deadlocked.map((i) => `P${i}`).join(', ')} are deadlocked: none of their requests can ever be met.`),
       );
@@ -109,7 +110,7 @@ export function mountBankers(props = {}) {
     if (mode !== 'safety') return;
     const r = request(available, second, allocation, reqProcess, reqVector);
     fill(reqOut, 
-      h('h5', {}, 'Resource-request algorithm'),
+      h('h3', {}, 'Resource-request algorithm'),
       h(
         'div',
         { class: 'widget-controls' },
@@ -133,5 +134,5 @@ export function mountBankers(props = {}) {
 
   renderInputs();
   compute();
-  return shell(mode === 'safety' ? "Banker's algorithm" : 'Deadlock detection (multiple instances)', 'Edit any number; the trace updates. Step through the sweep with ▶.', inputs, out, mode === 'safety' ? reqOut : null);
+  return shell(mode === 'safety' ? "Banker's algorithm" : 'Deadlock detection (multiple instances)', 'Edit any number; the trace updates. Use Next to step through the sweep.', inputs, out, mode === 'safety' ? reqOut : null);
 }

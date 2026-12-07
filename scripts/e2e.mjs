@@ -40,6 +40,8 @@ try {
     for (const sub of ['', '/recall', '/quiz', '/practice']) {
       await page.goto(`${base}#/c/${ch.slug}${sub}`);
       await page.waitForSelector('main h1');
+      const strayPage = await page.evaluate(() => /(\bnull\b(?! terminator| pointer| byte| character)|\bundefined\b|\[object Object\]|\bNaN\b)/.exec(document.querySelector('main').innerText)?.[0]);
+      expect(!strayPage, `${ch.slug}${sub}: rendered a stray "${strayPage}"`);
     }
     for (const s of ch.sections) {
       await page.goto(`${base}#/c/${ch.slug}/s/${s.id}`);
@@ -56,8 +58,10 @@ try {
   // Lesson completion updates progress and the sidebar.
   const ch = chapters.find((c) => c.slug === 'cpu-scheduling');
   await page.goto(`${base}#/c/${ch.slug}/s/${ch.sections[0].id}`);
-  await page.getByRole('button', { name: 'Mark this lesson complete' }).click();
+  await page.getByRole('button', { name: 'Mark complete' }).click();
   expect((await page.locator('.nav-sections .dot.done').count()) >= 1, 'sidebar should show a completed section');
+  expect((await page.locator('.toast').count()) >= 1, 'marking a lesson complete should show a confirmation toast');
+  expect((await page.getByRole('button', { name: 'Mark as not done' }).getAttribute('aria-pressed')) === 'true', 'completion toggle should report its pressed state');
 
   // Stepping through a worked example.
   const ex = page.locator('.callout-example').first();
@@ -89,8 +93,12 @@ try {
   // Practice self-grade.
   await page.goto(`${base}#/c/${ch.slug}/practice`);
   await page.locator('.practice-card').first().locator('summary').click();
-  await page.locator('.practice-card').first().getByRole('button', { name: '✓ I solved it' }).click();
+  await page.locator('.practice-card').first().getByRole('button', { name: 'I solved it' }).click();
   expect((await page.locator('.practice-card.is-done, .practice-card [aria-pressed="true"]').count()) >= 1, 'practice should be marked solved');
+
+  // Lab landing lists every simulator.
+  await page.goto(`${base}#/lab`);
+  expect((await page.locator('.sim-card').count()) === 12, 'lab landing should list all 12 simulators');
 
   // Scheduler widget: switch algorithm and check SRTF average waiting time from the guide (3.8).
   await page.goto(`${base}#/lab/scheduler`);
@@ -134,14 +142,27 @@ try {
   // Progress page shows completed material; reload keeps it.
   await page.goto(`${base}#/progress`);
   await page.reload();
-  expect((await page.locator('td.is-good').count()) >= 1, 'progress page should show the passed quiz after reload');
+  expect((await page.locator('.progress-table .text-good').count()) >= 1, 'progress page should show the passed quiz after reload');
+
+  // Reset asks for confirmation; cancelling keeps progress.
+  await page.getByRole('button', { name: 'Reset all progress' }).click();
+  expect(await page.locator('dialog.dialog[open]').isVisible(), 'reset should open a confirmation dialog');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.locator('dialog.dialog').waitFor({ state: 'detached', timeout: 2000 }).catch(() => failures.push('cancel should close the dialog'));
+  expect((await page.locator('.progress-table .text-good').count()) >= 1, 'cancelling reset should keep progress');
+
+  // Search with no match shows an empty state rather than a blank page.
+  await page.goto(`${base}#/search?q=zzqqxx`);
+  expect((await page.locator('.empty').count()) === 1, 'no-result search should show an empty state');
 
   // Mobile: menu opens and closes.
   const mobile = await newPage({ width: 390, height: 800 });
   await mobile.goto(base);
   await mobile.getByRole('button', { name: 'Open chapter menu' }).click();
-  expect(await mobile.locator('#sidebar').isVisible(), 'mobile menu should open');
+  await mobile.locator('#sidebar').waitFor({ state: 'visible', timeout: 2000 }).catch(() => failures.push('mobile menu should open'));
+  expect((await mobile.locator('#nav-toggle').getAttribute('aria-expanded')) === 'true', 'menu button should report expanded');
   await mobile.keyboard.press('Escape');
+  await mobile.locator('#sidebar').waitFor({ state: 'hidden', timeout: 2000 }).catch(() => failures.push('Escape should close the mobile menu'));
   const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   expect(!overflow, 'dashboard should not scroll horizontally on mobile');
 

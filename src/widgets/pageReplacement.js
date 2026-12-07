@@ -13,13 +13,13 @@ export function mountPageReplacement(props = {}) {
 
   function renderControls() {
     fill(controls, 
-      h('label', { class: 'field' }, h('span', {}, 'Algorithm'), select(Object.entries(PAGE_ALGORITHMS), algorithm, (v) => ((algorithm = v), render()))),
+      h('label', { class: 'field' }, h('span', {}, 'Algorithm'), select(Object.keys(PAGE_ALGORITHMS).map((k) => [k, k === 'CLOCK' ? 'Clock (second chance)' : k]), algorithm, (v) => ((algorithm = v), render())), h('small', { class: 'hint' }, PAGE_ALGORITHMS[algorithm].split(' — ')[1] || PAGE_ALGORITHMS[algorithm])),
       h('label', { class: 'field field-sm' }, h('span', {}, 'Frames'), h('input', { type: 'number', min: 1, max: 8, value: frames, onchange: (e) => ((frames = Math.min(8, Math.max(1, Number(e.target.value) || 1))), render()) })),
-      h('label', { class: 'field field-wide' }, h('span', {}, 'Reference string'), h('input', { type: 'text', value: refs.join(', '), onchange: (e) => {
+      h('label', { class: 'field field-wide' }, h('span', {}, 'Reference string'), h('input', { type: 'text', inputmode: 'numeric', value: refs.join(', '), 'aria-describedby': 'refs-hint', onchange: (e) => {
         const r = parseRefs(e.target.value).slice(0, 40);
         if (r.length) refs = r;
         render();
-      } })),
+      } }), h('small', { class: 'hint', id: 'refs-hint' }, 'Page numbers separated by commas or spaces (up to 40).')),
       h('label', { class: 'check-label' }, h('input', { type: 'checkbox', checked: hide, onchange: (e) => ((hide = e.target.checked), render()) }), 'Hide the answer until I reveal it'),
     );
   }
@@ -51,7 +51,7 @@ export function mountPageReplacement(props = {}) {
       })));
       const faultsSoFar = cols.filter((s) => s.fault).length;
       fill(grid, h('table', { class: 'frame-grid' }, h('caption', {}, `${PAGE_ALGORITHMS[algorithm]} — ${frames} frame${frames > 1 ? 's' : ''}. Shaded = page just loaded.`), h('thead', {}, head), h('tbody', {}, rows)));
-      explain.textContent = upto === 0 ? 'Frames start empty. Press ▶ to process the first reference.' : `Reference ${upto} (page ${refs[upto - 1]}): ${cols[upto - 1].reason}. Faults so far: ${faultsSoFar}.`;
+      explain.textContent = upto === 0 ? 'Frames start empty. Press Next to process the first reference.' : `Reference ${upto} (page ${refs[upto - 1]}): ${cols[upto - 1].reason}. Faults so far: ${faultsSoFar}.`;
     };
     const st = stepper(refs.length, draw, { label: 'Reference', start: 0 });
 

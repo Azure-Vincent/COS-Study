@@ -22,7 +22,10 @@ Any static file server works too (for example GitHub Pages pointed at the reposi
 | Simulators: CPU scheduling (FCFS, SJF, SRTF, priority, RR, MLQ, MLFQ), page replacement (FIFO, LRU, OPT, clock), Banker's algorithm and deadlock detection, disk scheduling, paging address translation, first/best/worst fit, TLB effective access time, inode file size, Amdahl's law, `fork()` trees, race conditions, process states | `src/lib/sim/` (logic), `src/widgets/` (UI) |
 | Lesson renderer, quizzes, routing, glossary, search | `src/lib/render.js`, `src/main.js` |
 | Progress tracking (saved in `localStorage`, exportable) | `src/lib/progress.js` |
-| Design system (tokens, light/dark themes, components) | `src/styles.css` |
+| Design system: color, type, spacing, radius, elevation and motion tokens; light/dark themes; buttons, forms, cards, tables, badges, tabs, empty/loading states | `src/styles.css` |
+| Icons (inline SVG), toasts and confirmation dialog | `src/lib/icons.js`, `src/lib/feedback.js` |
+
+Keyboard: <kbd>/</kbd> jumps to search, <kbd>Esc</kbd> closes the chapter menu on small screens. Motion is reduced when the system asks for it, and every colour pair meets WCAG AA contrast in both themes.
 
 The content format is documented in [`docs/CONTENT_SCHEMA.md`](docs/CONTENT_SCHEMA.md).
 

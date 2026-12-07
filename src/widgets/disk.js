@@ -48,11 +48,11 @@ export function mountDisk(props = {}) {
 
   function render() {
     fill(controls, 
-      h('label', { class: 'field' }, h('span', {}, 'Algorithm'), select(Object.entries(DISK_ALGORITHMS), algorithm, (v) => ((algorithm = v), render()))),
+      h('label', { class: 'field' }, h('span', {}, 'Algorithm'), select(Object.keys(DISK_ALGORITHMS).map((k) => [k, DISK_ALGORITHMS[k].split(' — ')[0]]), algorithm, (v) => ((algorithm = v), render())), h('small', { class: 'hint' }, DISK_ALGORITHMS[algorithm].split(' — ')[1])),
       h('label', { class: 'field field-sm' }, h('span', {}, 'Head at'), h('input', { type: 'number', min: 0, max, value: head, onchange: (e) => ((head = Math.min(max, Math.max(0, Number(e.target.value) || 0))), render()) })),
       h('label', { class: 'field field-sm' }, h('span', {}, 'Last cylinder'), h('input', { type: 'number', min: 1, value: max, onchange: (e) => ((max = Math.max(1, Number(e.target.value) || 199)), render()) })),
       h('label', { class: 'field' }, h('span', {}, 'Direction'), select([['up', `toward ${max} (up)`], ['down', 'toward 0 (down)']], direction, (v) => ((direction = v), render()))),
-      h('label', { class: 'field field-wide' }, h('span', {}, 'Request queue (arrival order)'), h('input', { type: 'text', value: requests.join(', '), onchange: (e) => {
+      h('label', { class: 'field field-wide' }, h('span', {}, 'Request queue (arrival order)'), h('input', { type: 'text', inputmode: 'numeric', value: requests.join(', '), onchange: (e) => {
         const r = parseNumberList(e.target.value).filter((c) => c >= 0 && c <= max).slice(0, 20);
         if (r.length) requests = r;
         render();

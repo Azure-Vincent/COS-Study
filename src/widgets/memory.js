@@ -91,7 +91,7 @@ export function mountMemoryAllocation(props = {}) {
             h('span', { class: 'mem-label' }, `#${i + 1}`, h('br'), `${left}/${orig}`));
         }),
       );
-      if (k === 0) explain.textContent = `Free: ${total} KB in ${holes.length} holes. Press ▶ to place the first request.`;
+      if (k === 0) explain.textContent = `Free: ${total} KB in ${holes.length} holes. Press Next to place the first request.`;
       else {
         const s = r.steps[k - 1];
         explain.textContent = s.hole === null

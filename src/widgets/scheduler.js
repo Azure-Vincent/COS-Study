@@ -1,6 +1,7 @@
 import { h, fmt, select, fill } from '../lib/dom.js';
 import { simulate, ALGORITHMS, COMMON_SET } from '../lib/sim/scheduling.js';
 import { shell, colorClass, stepper, answerGate } from './common.js';
+import { icon } from '../lib/icons.js';
 
 export function gantt(segments, upTo = Infinity, ids = []) {
   const end = segments.length ? segments[segments.length - 1].end : 0;
@@ -58,7 +59,7 @@ export function mountScheduler(props = {}) {
   function renderControls() {
     const usesQuantum = algorithm === 'RR' || algorithm === 'MLQ';
     fill(controls, 
-      h('label', { class: 'field' }, h('span', {}, 'Algorithm'), select(Object.entries(ALGORITHMS).map(([k, v]) => [k, v.name]), algorithm, (v) => ((algorithm = v), renderAll()))),
+      h('label', { class: 'field' }, h('span', {}, 'Algorithm'), select(Object.entries(ALGORITHMS).map(([k, v]) => [k, v.name]), algorithm, (v) => ((algorithm = v), renderAll())), h('small', { class: 'hint' }, ALGORITHMS[algorithm].preemptive ? 'Preemptive' : 'Non-preemptive')),
       usesQuantum
         ? h('label', { class: 'field field-sm' }, h('span', {}, algorithm === 'MLQ' ? 'Foreground quantum' : 'Quantum q'), h('input', { type: 'number', min: 1, max: 50, value: quantum, onchange: (e) => ((quantum = Math.max(1, Number(e.target.value) || 1)), renderAll()) }))
         : null,
@@ -85,23 +86,23 @@ export function mountScheduler(props = {}) {
         h('td', {}, h('input', { type: 'number', min: 1, value: p.burst, 'aria-label': `${p.id} CPU burst`, onchange: (e) => ((p.burst = Math.max(1, Number(e.target.value) || 1)), renderOut()) })),
         showPri ? h('td', {}, h('input', { type: 'number', value: p.priority, 'aria-label': `${p.id} priority`, onchange: (e) => ((p.priority = Number(e.target.value) || 0), renderOut()) })) : null,
         showQueue ? h('td', {}, select([['fg', 'foreground (RR)'], ['bg', 'background (FCFS)']], p.queue, (v) => ((p.queue = v), renderOut()))) : null,
-        h('td', {}, h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'aria-label': `Remove ${p.id}`, disabled: processes.length <= 1, onclick: () => (processes.splice(i, 1), renderAll()) }, '✕')),
+        h('td', {}, h('button', { type: 'button', class: 'btn btn-secondary btn-sm btn-icon', 'aria-label': `Remove ${p.id}`, title: `Remove ${p.id}`, disabled: processes.length <= 1, onclick: () => (processes.splice(i, 1), renderAll()) }, icon('x', { size: 14 }))),
       );
     fill(tableHost, 
       h(
         'div',
         { class: 'table-wrap' },
-        h('table', { class: 'compact editable' }, h('caption', {}, 'Process table (edit any cell)'), h('thead', {}, h('tr', {}, ['Process', 'Arrival', 'Burst', showPri ? 'Priority (1 = highest)' : null, showQueue ? 'Queue' : null, ''].filter((x) => x !== null).map((x) => h('th', { scope: 'col' }, x)))), h('tbody', {}, processes.map(row))),
+        h('table', { class: 'compact editable' }, h('caption', {}, 'Process table (edit any cell)'), h('thead', {}, h('tr', {}, ['Process', 'Arrival', 'Burst', showPri ? 'Priority (1 = highest)' : null, showQueue ? 'Queue' : null, h('span', { class: 'visually-hidden' }, 'Remove')].filter((x) => x !== null).map((x) => h('th', { scope: 'col' }, x)))), h('tbody', {}, processes.map(row))),
       ),
       h(
         'div',
         { class: 'btn-row' },
-        h('button', { type: 'button', class: 'btn btn-ghost btn-sm', disabled: processes.length >= 10, onclick: () => {
+        h('button', { type: 'button', class: 'btn btn-secondary btn-sm', disabled: processes.length >= 10, onclick: () => {
           const last = processes[processes.length - 1];
           processes.push({ id: `P${processes.length + 1}`, arrival: last ? last.arrival + 1 : 0, burst: 3, priority: 1, queue: 'fg' });
           renderAll();
-        } }, '+ Add process'),
-        h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => ((processes = preset.map((p) => ({ ...p }))), renderAll()) }, 'Reset to example'),
+        } }, icon('plus', { size: 14 }), 'Add process'),
+        h('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: () => ((processes = preset.map((p) => ({ ...p }))), renderAll()) }, icon('refresh', { size: 14 }), 'Reset to example'),
       ),
     );
   }
@@ -142,7 +143,7 @@ export function mountScheduler(props = {}) {
     const content = h(
       'div',
       {},
-      h('h5', {}, 'Gantt chart'),
+      h('h3', {}, 'Gantt chart'),
       chartHost,
       st.el,
       summary,

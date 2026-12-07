@@ -59,7 +59,7 @@ export function mountRaceCondition(props = {}) {
       return h(
         'div',
         { class: 'race-thread' },
-        h('h5', {}, `Thread ${name}`),
+        h('h3', {}, `Thread ${name}`),
         h('ol', { class: 'race-ops' }, OPS.map((op, i) => h('li', { class: i < th.pc ? 'is-done' : i === th.pc ? 'is-current' : '' }, h('code', {}, op.replace('R', `R${name}`).replace('R,', `R${name},`))))),
         h('p', { class: 'race-reg' }, `Register R${name} = ${th.reg ?? '?'}`),
         h('button', { type: 'button', class: 'btn btn-sm', disabled: th.pc >= OPS.length || blocked, onclick: () => step(t) }, th.pc >= OPS.length ? 'Done' : blocked ? 'Blocked on lock' : `Run next instruction of ${name}`),
@@ -88,8 +88,8 @@ export function mountRaceCondition(props = {}) {
     'div',
     { class: 'widget-controls' },
     h('button', { type: 'button', class: 'btn btn-sm', onclick: () => runSequence([0, 1, 0, 1, 0, 1]) }, 'Play the bad interleaving'),
-    h('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: () => runSequence([0, 0, 0, 1, 1, 1]) }, 'Play a serial order'),
-    h('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: () => (reset(), draw()) }, 'Reset'),
+    h('button', { type: 'button', class: 'btn btn-sm btn-secondary', onclick: () => runSequence([0, 0, 0, 1, 1, 1]) }, 'Play a serial order'),
+    h('button', { type: 'button', class: 'btn btn-sm btn-secondary', onclick: () => (reset(), draw()) }, 'Reset'),
     h('label', { class: 'check-label' }, h('input', { type: 'checkbox', onchange: (e) => ((mutex = e.target.checked), reset(), draw()) }), 'Protect x++ with a mutex'),
   );
   if (props.preset === 'lost-update') queueMicrotask(() => draw());
@@ -140,8 +140,8 @@ export function mountProcessStates() {
       ...STATES.map((s) => h('div', { class: `state-node${s === state ? ' is-current' : ''}`, style: { left: `${pos[s][0]}%`, top: `${pos[s][1]}%` }, 'aria-current': s === state ? 'step' : null }, s)),
     );
     fill(buttons, 
-      ...EVENTS.map((ev) => h('button', { type: 'button', class: `btn btn-sm ${ev.from === state ? '' : 'btn-ghost'}`, onclick: () => fire(ev) }, ev.label)),
-      h('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: () => {
+      ...EVENTS.map((ev) => h('button', { type: 'button', class: `btn btn-sm ${ev.from === state ? '' : 'btn-secondary'}`, onclick: () => fire(ev) }, ev.label)),
+      h('button', { type: 'button', class: 'btn btn-sm btn-secondary', onclick: () => {
         state = 'New';
         history.length = 0;
         msg.className = 'step-explain';
