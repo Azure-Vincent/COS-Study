@@ -22,6 +22,7 @@ jobs:
         timeout-minutes: 5
         env:
           APP_TEST_VERBOSE: '1'
+          COS_STUDY_DEBUG: '1'
           DEBUG: pw:browser
         run: xvfb-run -a npm run app:test
 

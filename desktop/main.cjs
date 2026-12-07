@@ -18,7 +18,17 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 // Tests point the app at a throwaway profile.
 if (process.env.COS_STUDY_USER_DATA) app.setPath('userData', process.env.COS_STUDY_USER_DATA);
 
-if (!app.requestSingleInstanceLock()) app.quit();
+// COS_STUDY_DEBUG=1 prints lifecycle events, for diagnosing start-up problems.
+const debug = (...args) => process.env.COS_STUDY_DEBUG && console.error('[cos-study]', ...args);
+debug('starting', { userData: app.getPath('userData'), argv: process.argv });
+app.on('child-process-gone', (_e, d) => debug('child process gone', d));
+app.on('will-quit', () => debug('will-quit'));
+process.on('exit', (code) => debug('exit', code));
+
+if (!app.requestSingleInstanceLock()) {
+  debug('another instance holds the single-instance lock; quitting');
+  app.quit();
+}
 
 // ------------------------------------------------------------------ window state
 const stateFile = () => path.join(app.getPath('userData'), 'window-state.json');
@@ -74,6 +84,11 @@ function createWindow() {
   });
   if (state.maximized) win.maximize();
   win.once('ready-to-show', () => win.show());
+  win.webContents.on('did-fail-load', (_e, code, desc, url) => debug('did-fail-load', code, desc, url));
+  win.webContents.on('render-process-gone', (_e, d) => {
+    debug('renderer gone', d);
+    if (d.reason !== 'clean-exit' && win) win.reload();
+  });
   win.on('close', () => saveState(win));
   win.on('closed', () => (win = null));
 
@@ -163,6 +178,7 @@ app.on('activate', () => {
 });
 
 app.whenReady().then(() => {
+  debug('ready');
   serveApp();
   buildMenu();
   createWindow();
