@@ -97,3 +97,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log('✓ desktop app passed');
+// Playwright's Electron connection can keep the event loop alive after the app is gone.
+process.exit(0);
