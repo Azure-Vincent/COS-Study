@@ -25,6 +25,15 @@ watchdog.unref();
 const expect = (cond, msg) => cond || failures.push(msg);
 const shot = process.env.APP_SCREENSHOT;
 
+// app.close() can wait forever on some Linux runners: the process logs a clean exit but lingers while the
+// inspector detaches. Close politely, then make sure the process is gone before relaunching.
+async function closeApp(app) {
+  const proc = app.process();
+  await Promise.race([app.close().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]);
+  if (proc.exitCode === null && proc.signalCode === null) proc.kill('SIGKILL');
+  await new Promise((r) => (proc.exitCode !== null || proc.signalCode !== null ? r() : proc.once('exit', r)));
+}
+
 async function launch() {
   const app = await _electron.launch({
     executablePath: require('electron'),
@@ -71,11 +80,11 @@ try {
   expect(win.url().startsWith('app://cos-study/'), 'external navigation should be blocked');
 
   // Progress survives a restart.
-  await app.close();
+  await closeApp(app);
   ({ app, win } = await launch());
   const saved = await win.evaluate(() => localStorage.getItem('cos-study:progress:v1') || '');
   expect(saved.includes('ch06-fcfs'), 'progress should persist after restarting the app');
-  await app.close();
+  await closeApp(app);
 } catch (err) {
   failures.push(`unexpected: ${err.stack || err.message}`);
 } finally {
