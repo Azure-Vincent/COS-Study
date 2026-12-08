@@ -36,7 +36,7 @@ The study tool also runs as a desktop app built with Electron. It uses the same 
 ```bash
 npm install          # once: installs Electron and electron-builder (dev only)
 npm run app          # run the desktop app from source (the first run downloads Electron, about 110 MB)
-npm run dist:win     # → dist/COS-Study-Setup-<version>.exe (installer) and dist/COS-Study-Portable-<version>.exe
+npm run dist:win     # → dist/COS-Study-Setup-<version>.exe (installer) and dist/COS-Study-Portable-<version>.exe; no Wine needed
 npm run dist:mac     # → .dmg (build on macOS)
 npm run dist:linux   # → .AppImage
 npm run app:test     # drive the real app window (on Linux without a display: xvfb-run -a npm run app:test)
@@ -51,7 +51,7 @@ npm run app:test     # drive the real app window (on Linux without a display: xv
 - **Security:** the window loads only the app's own files through a private `app://` scheme, with context isolation and the sandbox on. Links to websites open in your default browser.
 - **Unsigned:** the executables are not code-signed, so Windows SmartScreen may say "Windows protected your PC" the first time. Choose **More info → Run anyway**.
 
-CI runs the desktop test on Linux and Windows, builds the Windows installer and portable app on a Windows runner, and attaches both to each run as artifacts. On Linux, the installer target needs a working Wine, so `npm run dist:win` there can build `portable` and `zip` but may fail at `nsis`.
+CI runs the desktop test on Linux and Windows, builds the Windows installer and portable app on a Windows runner, and attaches both to each run as artifacts. `npm run dist:win` also works on Linux and macOS without Wine (`scripts/build-win.mjs`).
 
 ## Tests
 
