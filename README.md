@@ -35,13 +35,15 @@ The study tool also runs as a desktop app built with Electron. It uses the same 
 
 ```bash
 npm install          # once: installs Electron and electron-builder (dev only)
-npm run app          # run the desktop app from source
+npm run app          # run the desktop app from source (the first run downloads Electron, about 110 MB)
 npm run dist:win     # → dist/COS-Study-Setup-<version>.exe (installer) and dist/COS-Study-Portable-<version>.exe
 npm run dist:mac     # → .dmg (build on macOS)
 npm run dist:linux   # → .AppImage
 npm run app:test     # drive the real app window (on Linux without a display: xvfb-run -a npm run app:test)
 ```
 
+- **Just want to use the app?** You don't need Node or npm: download `COS-Study-Setup-<version>.exe` or `COS-Study-Portable-<version>.exe` from the *COS-Study-windows-x64* artifact of the latest CI run (repository → Actions).
+- **First run from source:** `npm run app` sets up Electron with `scripts/ensure-electron.mjs`. It downloads the release that Electron's checksums pin and unpacks it with the system's own `tar`/`unzip`. This avoids Electron's native unzip helper, which fails with "Cannot find native binding" on PCs without the Visual C++ runtime. Run `npm run app:setup` to do this step on its own.
 - **Installer:** adds Start menu and desktop shortcuts and an uninstaller, and lets you choose the install folder. No administrator rights are needed.
 - **Portable:** a single `.exe` that runs without installing.
 - **Menus:** *Go* jumps to the Dashboard, Simulator lab, Glossary or My progress (<kbd>Ctrl</kbd>+<kbd>1</kbd>–<kbd>4</kbd>), *Search lessons* (<kbd>Ctrl</kbd>+<kbd>F</kbd>), Back and Forward (<kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd>). *View* has zoom and full screen.

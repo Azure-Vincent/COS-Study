@@ -10,11 +10,12 @@
     "validate": "node scripts/validate-content.mjs",
     "e2e": "node scripts/e2e.mjs",
     "check": "npm run validate && npm test && npm run e2e",
-    "app": "electron .",
-    "app:test": "node scripts/app-test.mjs",
+    "app": "node scripts/ensure-electron.mjs && electron .",
+    "app:test": "node scripts/ensure-electron.mjs && node scripts/app-test.mjs",
     "dist:win": "electron-builder --win --x64 --publish never",
     "dist:mac": "electron-builder --mac --publish never",
-    "dist:linux": "electron-builder --linux --publish never"
+    "dist:linux": "electron-builder --linux --publish never",
+    "app:setup": "node scripts/ensure-electron.mjs"
   },
   "engines": {
     "node": ">=20"

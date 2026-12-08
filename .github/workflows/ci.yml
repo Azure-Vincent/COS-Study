@@ -34,7 +34,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm install --no-save playwright@1
+      - name: Simulate a PC where Electron's native unzip helper cannot load
+        # e.g. no Visual C++ runtime, or blocked by policy; `npm run app` must still work.
+        shell: pwsh
+        run: |
+          Remove-Item node_modules/@electron-internal/extract-zip/index.win32-*.node
+          Remove-Item -Recurse -Force node_modules/electron/dist, node_modules/electron/path.txt -ErrorAction SilentlyContinue
       - name: Desktop app test
+        timeout-minutes: 8
         run: npm run app:test
       - name: Build installer and portable app
         run: npm run dist:win
